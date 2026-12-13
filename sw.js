@@ -1,5 +1,5 @@
 /* History Map service worker: offline app shell + cached libraries and map data */
-const SHELL='hm-shell-v3', RT='hm-runtime-v1', TILES='hm-tiles-v2', MAX_TILES=600;
+const SHELL='hm-shell-v4', RT='hm-runtime-v1', TILES='hm-tiles-v2', MAX_TILES=600;
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./favicon-32.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![SHELL,RT,TILES].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -1936,10 +1936,15 @@ function exec(op,t0){const [k,...a]=op;let o,end=0;
 
 /* speech */
 const synth=window.speechSynthesis||null;let voice=null;
-function pickVoice(){if(!synth)return;const en=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=en.find(v=>/en[-_]US/i.test(v.lang)&&/Google|Samantha|Aria|Jenny|Natural|Neural/i.test(v.name))||en.find(v=>/en[-_](US|GB)/i.test(v.lang))||en[0]||null}
+function pickVoice(){if(!synth)return;const en=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));if(!en.length){voice=null;return}
+  /* warm female narrator voices, best first; male voices are avoided */
+  const pref=[/Sonia.*Natural/i,/Libby.*Natural/i,/Aria.*Natural/i,/Jenny.*Natural/i,/Natasha.*Natural/i,/Google UK English Female/i,/Serena/i,/Kate/i,/Martha/i,/Stephanie/i,/Moira/i,/Karen/i,/Samantha/i,/Fiona/i,/Victoria/i,/Zira/i,/Hazel/i,/Susan/i,/en-gb-x-gba/i,/en-gb-x-gbc/i,/en-gb-x-gbg/i,/en-us-x-sfg/i,/en-us-x-tpf/i,/en-us-x-iob/i,/female/i];
+  const male=/male(?!.*female)|Daniel|Arthur|Oliver|Rishi|Alex|Fred|Guy|Ryan|Thomas|David|Mark|George|James|en-gb-x-gbd|en-gb-x-rjs|en-us-x-iol|en-us-x-tpd|en-us-x-iom/i;
+  for(const re of pref){const v=en.find(v=>re.test(v.name+' '+v.voiceURI)&&!/(^|\W)male/i.test(v.name.replace(/female/ig,'')));if(v){voice=v;return}}
+  voice=en.find(v=>/en[-_]GB/i.test(v.lang)&&!male.test(v.name+' '+v.voiceURI))||en.find(v=>!male.test(v.name+' '+v.voiceURI))||en[0]}
 if(synth){pickVoice();synth.addEventListener&&synth.addEventListener('voiceschanged',pickVoice)}
 const KEEP=[];let heard=false,noteT=0;
-function utter(text,id){const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=.96;u.volume=1;
+function utter(text,id){const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;u.rate=.92;u.pitch=.88;u.volume=1;
   u.onstart=()=>{heard=true;hideNote()};u.onend=()=>{if(id===uid)S.spDone=true};u.onerror=ev=>{if(id===uid)S.spDone=true;if(ev&&/not-allowed|audio|synthesis/.test(ev.error||''))showNote()};
   KEEP.push(u);if(KEEP.length>6)KEEP.shift();try{synth.resume()}catch(x){}synth.speak(u)}
 function speak(text){uid++;const id=uid;S.spDone=false;const e=est(text);S.safe=clock+e*1.7+1600;
@@ -1948,7 +1953,7 @@ function speak(text){uid++;const id=uid;S.spDone=false;const e=est(text);S.safe=
   try{if(synth.speaking||synth.pending){synth.cancel();setTimeout(()=>{if(id===uid)utter(text,id)},90)}else utter(text,id)}catch(err){S.spEst=clock+e;showNote()}
   clearTimeout(noteT);noteT=setTimeout(()=>{if(!heard&&!muted&&S.ev&&!S.paused){showNote();if(id===uid&&!S.spDone)S.spEst=clock}},3500)}
 function stopSpeech(){uid++;try{if(synth&&(synth.speaking||synth.pending))synth.cancel()}catch(e){}}
-function showNote(){const n=$('#sn');n.innerHTML=synth?'No sound? Turn off silent mode, raise the volume and tap <button id="sTest">Sound check</button>. If it still stays quiet, open this page in Chrome or Safari.':'Narration is not available in this view. Subtitles keep playing.';n.hidden=false;const b=$('#sTest');if(b)b.onclick=()=>{try{synth.cancel();const u=new SpeechSynthesisUtterance('Sound check. One, two, three.');u.lang='en-US';if(voice)u.voice=voice;u.onstart=()=>{heard=true;toast('Sound works! Tap restart to hear the story.')};KEEP.push(u);synth.speak(u)}catch(x){}}}
+function showNote(){const n=$('#sn');n.innerHTML=synth?'No sound? Turn off silent mode, raise the volume and tap <button id="sTest">Sound check</button>. If it still stays quiet, open this page in Chrome or Safari.':'Narration is not available in this view. Subtitles keep playing.';n.hidden=false;const b=$('#sTest');if(b)b.onclick=()=>{try{synth.cancel();const u=new SpeechSynthesisUtterance('Sound check. One, two, three.');u.lang='en-US';if(voice)u.voice=voice;u.rate=.92;u.pitch=.88;u.onstart=()=>{heard=true;toast('Sound works! Tap restart to hear the story.')};KEEP.push(u);synth.speak(u)}catch(x){}}}
 function hideNote(){$('#sn').hidden=true}
 
 /* player */
