@@ -71,6 +71,8 @@ button:focus-visible,input:focus-visible{outline:2.5px solid #2557c9;outline-off
 .reg{fill:none;stroke:light-dark(#b8c2ac,#3e5044);stroke-width:.9;stroke-dasharray:4 3}
 .ct i{position:absolute;width:7px;height:7px;left:-3.5px;top:-3.5px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
 .ct span{position:absolute;left:7px;top:-9px;white-space:nowrap;font:700 12px Manrope,sans-serif;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 5px var(--land)}
+.leaflet-tile-pane{filter:saturate(.7) brightness(1.02)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}}
 .tiles-on .grat,.tiles-on .ct,.tiles-on .cn,.tiles-on #credit{display:none}
 .tiles-on .k-sea{fill-opacity:.55}.tiles-on .k-land{fill-opacity:.65}
 .leaflet-control-attribution{font:500 10px Manrope,sans-serif;background:color-mix(in srgb,var(--card) 80%,transparent)!important;border-radius:8px 8px 0 0;padding:1px 6px!important}
@@ -1761,7 +1763,7 @@ const app=$('#app');
 const map=L.map('map',{zoomControl:false,attributionControl:true,worldCopyJump:true,minZoom:2,maxZoom:19,zoomSnap:.25,zoomDelta:1,maxBounds:[[-85,-400],[85,400]]}).setView([49.2,4],innerWidth<700?4:5);
 map.attributionControl.setPrefix(false).setPosition('bottomleft');
 const DARK=matchMedia('(prefers-color-scheme: dark)').matches;
-const tiles=L.tileLayer(DARK?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 let TILES=false;tiles.once('tileload',()=>{TILES=true;document.getElementById('app').classList.add('tiles-on');const m=document.getElementById('mapmsg');if(m)m.hidden=true});
 map.createPane('scene').style.zIndex=450;
 const toast=(m,ms=3500)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)};

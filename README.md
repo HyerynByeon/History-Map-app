@@ -6,7 +6,7 @@ An interactive map of world history. Numbered pins show how many stories are rec
 
 ## Features
 
-- Real street map (OpenStreetMap data, CARTO tiles), with a built-in world map as a fallback
+- Real street map (OpenStreetMap tiles), with a built-in world map as a fallback
 - Pins clustered by zoom level, coloured by category, with the story count on each pin
 - Category filters, search by place, event or year
 - Slide-up sheet with tabs per category, and a detail view for each event
@@ -42,9 +42,9 @@ It is a static site with no build step: `index.html`, `manifest.webmanifest`, `s
 
 ## Tech
 
-Plain HTML, CSS and JavaScript in a single page · Leaflet 1.9 for the map · CARTO basemap tiles (© OpenStreetMap contributors © CARTO) · amCharts geodata as an offline-style fallback world map · Google Fonts (Outfit, Manrope) · Service worker for offline caching · Web Speech API for narration.
+Plain HTML, CSS and JavaScript in a single page · Leaflet 1.9 for the map · OpenStreetMap tiles (© OpenStreetMap contributors) · amCharts geodata as an offline-style fallback world map · Google Fonts (Outfit, Manrope) · Service worker for offline caching · Web Speech API for narration.
 
 ## Credits and notes
 
-- Map data © OpenStreetMap contributors; map tiles © CARTO. CARTO's free basemaps are intended for non-commercial and low-volume use.
+- Map data and tiles © OpenStreetMap contributors, used under the OpenStreetMap tile usage policy (light, non-commercial use).
 - Event descriptions are short summaries of well-documented history; animations simplify positions and timing.
